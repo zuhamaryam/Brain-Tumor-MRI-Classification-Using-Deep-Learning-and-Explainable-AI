@@ -201,3 +201,37 @@ Python, PyTorch, Torchvision, NumPy, Pandas, Matplotlib, Seaborn, scikit-learn, 
 ---
 
 **Project areas:** Deep Learning · Brain MRI Image Classification · Transfer Learning · Model Comparison · Explainable AI
+# Brain Tumor MRI Classification
+
+ResNet-18 (transfer learning) + Logistic Regression and Random Forest on CNN features, with Grad-CAM and a Gradio web UI.
+Dataset: [Brain Tumor MRI Dataset (Kaggle)](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset) - 4 classes: glioma, meningioma, notumor, pituitary.
+
+## Project structure
+
+| File | Role |
+|---|---|
+| `config.py` | Shared settings (paths, image size, epochs, class names) |
+| `dataset.py` | **Dataset** - download, EDA tables, transforms, train/val/test split, loaders |
+| `backend.py` | **Backend** - model, training, evaluation, saving, inference + Grad-CAM (`Predictor`) |
+| `frontend.py` | **Frontend** - Gradio dashboard |
+| `graphs.py` | **Graphs** - every plot, saved as PNG into `graphs/` |
+| `train.py` | Runs the whole pipeline end to end |
+
+## Run
+
+```bash
+pip install -r requirements.txt
+python train.py            # downloads data, trains, saves models/, graphs/, results/
+python frontend.py         # opens the web UI
+```
+
+Options: `python train.py --data-dir <local dataset folder> --phase1-epochs 5 --phase2-epochs 5`
+Set `SHOW_PLOTS=1` to also display plots in a window.
+
+## Outputs
+
+- `graphs/` - 13 PNG figures (class distribution, learning curves, confusion matrices, model comparison, Grad-CAM, ...)
+- `results/model_comparison.csv` - accuracy, precision, recall, F1, ROC-AUC for all 3 models
+- `models/` - `best_resnet18.pt`, `lr_model.joblib`, `rf_model.joblib` (git-ignored because of size; use Git LFS or GitHub Releases)
+
+> Research demo only. Not a medical diagnosis.
