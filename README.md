@@ -1,266 +1,245 @@
-# Brain Tumor MRI Classification Using Deep Learning
+# Brain Tumor MRI Classification & Grad-CAM Explorer
 
-**A deep-learning research project using ResNet-18, transfer learning, traditional machine-learning comparisons and Grad-CAM visualisation.**
+A research and learning project that explores brain MRI image classification using a fine-tuned **ResNet-18 CNN**, compares it with **Logistic Regression** and **Random Forest** classifiers trained on CNN-extracted features, and presents predictions through a **Gradio** interface with Grad-CAM visual explanations.
 
-> **Academic-use note:** This project is for learning and research demonstration. It is not a medical device and must not be used to diagnose a person or guide treatment. MRI scans must be interpreted by qualified medical professionals.
+> **Important:** This is an educational/research demonstration, not a medical device. It must not be used to diagnose, rule out, or make treatment decisions about a medical condition. Model confidence is not a measure of clinical certainty.
 
-## 1. Project idea
+---
 
-This project explores the classification of brain MRI images into the four labels available in the dataset. It uses a ResNet-18 convolutional neural network (CNN), compares its performance with Logistic Regression and Random Forest models trained on CNN features, and includes Grad-CAM visualisation code to inspect image regions that influence a CNN prediction.
+## Contents
 
-## 2. Problem being explored
+- [Problem statement](#problem-statement)
+- [What this project does](#what-this-project-does)
+- [Input and output](#input-and-output)
+- [Workflow](#workflow)
+- [Models and techniques](#models-and-techniques)
+- [Frontend walkthrough](#frontend-walkthrough)
+- [Visual results](#visual-results)
+- [Dataset](#dataset)
+- [Technology stack](#technology-stack)
+- [Repository structure](#repository-structure)
+- [Running and reproducibility notes](#running-and-reproducibility-notes)
+- [Limitations](#limitations)
 
-Brain MRI image classification is an image-recognition task. This project studies whether transfer learning can learn useful image features and distinguish the dataset's four categories. It also compares different model approaches and visualises aspects of the CNN's predictions.
+## Problem statement
 
-## 3. Dataset classes
+Brain MRI scans contain complex visual patterns. Reviewing image data and exploring how machine-learning models distinguish different image classes can be useful for academic experimentation. This project builds an image-classification workflow and a visual interface for exploring model predictions and the image regions that influence them.
 
-The source code uses the class folders discovered by `torchvision.datasets.ImageFolder`:
+## What this project does
 
-- Glioma (`glioma`)
-- Meningioma (`meningioma`)
-- No Tumor (`notumor`)
-- Pituitary (`pituitary`)
+The supplied training workflow works with four dataset labels:
 
-The exact class ordering is taken from the dataset folder order in the code.
+1. **Glioma**
+2. **Meningioma**
+3. **No tumor** (`notumor`)
+4. **Pituitary**
 
-![Sample MRI scans from each class](results/eda/sample_mri_scans.png)
+The project:
 
-*Sample MRI scans from each of the four classes, as shown in the project's exploratory plots.*
+- downloads the Brain Tumor MRI dataset using `kagglehub`;
+- explores class counts and sample MRI images;
+- resizes and normalizes scans for model input;
+- trains a ResNet-18 model using transfer learning;
+- extracts 512-dimensional CNN features;
+- compares Logistic Regression and Random Forest classifiers on those features;
+- evaluates models with classification metrics and confusion matrices;
+- uses Grad-CAM to visualize image regions that influence the CNN output; and
+- includes a Gradio dashboard for uploading an MRI image and exploring a prediction and heatmap.
 
-## 4. Method used in the uploaded code
+## Input and output
 
-### ResNet-18
+### Input
 
-- Uses a ResNet-18 architecture with pretrained ImageNet weights.
-- Replaces the final fully connected layer for the four dataset classes.
-- Trains the classifier head while the pretrained feature layers are frozen.
-- Then unfreezes `layer4` and fine-tunes it together with the classifier head.
-- Saves the checkpoint with the best validation accuracy as `best_resnet18.pt`.
+- An MRI image uploaded by the user through the Gradio image-upload control.
+- The interface converts the image to grayscale, resizes it to **224 × 224**, repeats the grayscale channel into three channels, converts it to a tensor, and applies ImageNet normalization.
+- A trained model checkpoint named `best_resnet18.pt` is required by the interface.
+- The Logistic Regression and Random Forest model files are optional for the interface.
 
-### Comparison models
+### Output
 
-The uploaded workflow also compares:
+- Predicted dataset class.
+- Highest class probability, displayed as a confidence percentage.
+- Class-probability chart.
+- Grad-CAM heatmap overlay showing regions that influenced the selected class score.
+- Optional region outline and selectable heatmap colour map / opacity.
 
-1. CNN (ResNet-18, fine-tuned)
-2. Logistic Regression on CNN features
-3. Random Forest on CNN features
+The displayed prediction and confidence are model outputs for this dataset and are not a clinical interpretation.
 
-The evaluation workflow calculates accuracy, macro precision, macro recall, macro F1-score and one-vs-rest ROC-AUC, and includes confusion-matrix and per-class comparison plots.
-
-### Explainability
-
-The uploaded source includes Grad-CAM code targeting the last block of ResNet-18 (`model.layer4[-1]`).
-
-![Grad-CAM examples from the test set](results/gradcam/gradcam_examples.png)
-
-*Grad-CAM examples. Each panel shows the actual label and the model's prediction. Two of the four examples are misclassified (marked WRONG), which is useful to keep in mind when reading the heatmaps.*
-
-> **Reading Grad-CAM:** A heatmap shows where the network's activations were strongest for a chosen class. It is an inspection aid, not proof that the model relies on clinically meaningful features.
-
-## 5. Exploratory data analysis
-
-Simple image statistics were computed per class to check how the classes differ in brightness and contrast.
-
-![Violin plot and scatter plot of image intensity statistics](results/eda/intensity_violin_scatter.png)
-
-*Left: mean intensity per class. Right: mean intensity against standard deviation (a rough contrast measure) for each image. The classes overlap considerably, so intensity alone is not a reliable way to separate them.*
-
-## 6. Learning curves supplied with the project
-
-The following graph was supplied with the project and is included unchanged:
-
-![ResNet-18 training and validation learning curves](results/learning_curves/resnet18_learning_curves.webp)
-
-The graph shows training and validation loss and accuracy over 10 epochs. The dashed vertical line marks the start of fine-tuning. The plotted accuracy values approach 0.99 near the end of the run. **These are learning-curve values, not a substitute for the final held-out test accuracy.** Do not report a final test score until it has been read from the actual test evaluation output.
-
-## 7. Test results: confusion matrices
-
-![Confusion matrices for Logistic Regression and Random Forest on the test set](results/confusion_matrices/lr_rf_confusion_matrices.png)
-
-*Test-set confusion matrices for the two classical classifiers trained on CNN features. Rows are the actual class and columns are the predicted class.*
-
-Each class has 400 test images, so 1,600 in total. The counts below are read from the plots above:
-
-| Model | Correct (diagonal total) | Test accuracy (derived from plot) | Glioma recall |
-|---|---|---|---|
-| Logistic Regression | 1511 / 1600 | 94.4% | 325 / 400 (81.3%) |
-| Random Forest | 1504 / 1600 | 94.0% | 320 / 400 (80.0%) |
-
-The accuracies are calculated from the confusion-matrix counts shown in the plot. Check them against the exported `model_comparison.csv` before quoting them as final results.
-
-The main error pattern in both models is glioma being predicted as meningioma (46 and 45 cases) or as no tumor (25 and 33 cases). The No Tumor and Pituitary classes are recognised almost perfectly.
-
-## 8. Frontend: Gradio explorer
-
-The project includes a Gradio interface for uploading an MRI scan, choosing a model, selecting a Grad-CAM target class and adjusting the heatmap overlay.
-
-![Frontend screenshot: prediction with heatmap target set to the predicted class](docs/images/ui_predicted_class_heatmap.png)
-
-*The interface showing a prediction of "No tumor" with the heatmap target set to the predicted class. The Grad-CAM overlay and the class probability bars are displayed on the right.*
-
-![Frontend screenshot: heatmap target set to Glioma for a No-tumor prediction](docs/images/ui_glioma_target_heatmap.png)
-
-*The same scan with the heatmap target changed to Glioma. The model predicted "No tumor" with 99.9% confidence, so this heatmap shows where the network responded to the Glioma class, not the reason for the prediction. Switching the target class is useful for comparison, but it should not be read as a diagnosis.*
-
-![Frontend screenshot: green heatmap overlay with region outline](docs/images/ui_green_overlay.png)
-
-*Heatmap colour and region-outline options. The colour map and outline are display settings only and do not change the model's prediction.*
-
-## 9. Project workflow
+## Workflow
 
 ```text
-Brain Tumor MRI Dataset
-          |
-          v
-   Load Training and Testing folders
-          |
-          v
-   Explore images and class counts
-          |
-          v
-   Preprocess MRI images
-   grayscale -> 3 channels -> 224 x 224 -> normalize
-          |
-          v
-   Stratified train / validation split
-          |
-          v
-   ResNet-18 transfer learning
-   Phase 1: train classifier head
-          |
-          v
-   Phase 2: fine-tune layer4
-          |
-          v
-   Load best validation checkpoint
-          |
-          +-------------------------------+
-          |                               |
-          v                               v
-   CNN test evaluation           Extract CNN features
-                                          |
-                                 +--------+--------+
-                                 |                 |
-                                 v                 v
-                         Logistic Regression  Random Forest
-                                 |                 |
-                                 +--------+--------+
-                                          |
-                                          v
-                               Compare test metrics
-                                          |
-                                          v
-                            Confusion matrix / Grad-CAM / Gradio UI
+Brain MRI dataset
+       |
+       v
+Explore images and class distribution
+       |
+       v
+Preprocess images (224 x 224, grayscale-to-3-channel, normalize)
+       |
+       v
+Stratified train / validation split + separate test set
+       |
+       v
+Fine-tune ResNet-18
+       |
+       +------------------------------+
+       |                              |
+       v                              v
+CNN test evaluation           Extract 512 CNN features
+                                      |
+                              +-------+-------+
+                              |               |
+                              v               v
+                       Logistic Regression  Random Forest
+                              |               |
+                              +-------+-------+
+                                      |
+                                      v
+                             Compare test metrics
+                                      |
+                                      v
+                           Grad-CAM explanations
+                                      |
+                                      v
+                             Gradio MRI Explorer
 ```
 
-## 10. Repository structure
+### Training split described in the source
+
+- **Training:** 80% of the dataset's `Training` folder.
+- **Validation:** 20% of the `Training` folder, selected with stratification.
+- **Testing:** the separate `Testing` folder, held out for final evaluation.
+
+The source uses a fixed random seed (`42`) for the split and model-related reproducibility settings.
+
+## Models and techniques
+
+| Component | Purpose |
+|---|---|
+| ResNet-18 | Main CNN image classifier, initialized with ImageNet pretrained weights |
+| Transfer learning | Initially freezes the pretrained network and trains the final classification layer |
+| Fine-tuning | Unfreezes ResNet-18 `layer4` and trains it with the final layer |
+| CNN feature extraction | Uses the CNN backbone to produce 512-feature representations |
+| Logistic Regression | Baseline classifier trained on extracted CNN features |
+| Random Forest | Tree-ensemble classifier trained on extracted CNN features |
+| Grad-CAM | Highlights image regions that contribute to a selected CNN class score |
+
+The training source uses two CNN training phases: five epochs for the classification head, followed by five epochs fine-tuning `layer4` and the classification head. The best validation-accuracy checkpoint is saved as `best_resnet18.pt`.
+
+## Frontend walkthrough
+
+The supplied source contains a Gradio dashboard titled **Brain Tumor MRI**.
+
+### Sidebar controls
+
+1. **MRI scan (upload):** select the input image.
+2. **Model:** choose the CNN or an available classical model. The classical models appear only when their saved model files are present.
+3. **Heatmap target class:** show Grad-CAM for the predicted class or a selected class.
+4. **Opacity:** adjust the heatmap overlay strength.
+5. **Colors:** choose Green, Jet, Viridis, or Hot.
+6. **Region outline:** turn the heatmap contour outline on or off.
+
+### Main result area
+
+The dashboard displays the prediction headline, confidence, MRI with heatmap overlay, a scan thumbnail, a Grad-CAM colour scale, and class probabilities.
+
+## Visual results
+
+The images below are screenshots supplied with this project. They document the interface and analysis outputs; they are not a substitute for independently reproducing the experiment.
+
+### Gradio frontend — green heatmap
+
+![Brain Tumor MRI frontend with green heatmap](assets/frontend-green-preview.webp)
+
+### Gradio frontend — hot heatmap
+
+![Brain Tumor MRI frontend with hot heatmap](assets/frontend-hot-heatmap.webp)
+
+### Gradio frontend — selected glioma heatmap target
+
+![Brain Tumor MRI frontend with glioma heatmap target](assets/frontend-glioma-heatmap.webp)
+
+### Grad-CAM examples
+
+![Grad-CAM example images](assets/gradcam-examples.webp)
+
+### Image intensity analysis
+
+![Violin and scatter plots for image intensity](assets/image-statistics.webp)
+
+### Logistic Regression and Random Forest confusion matrices
+
+![Confusion matrices for Logistic Regression and Random Forest](assets/classical-model-confusion-matrices.webp)
+
+## Dataset
+
+The source code downloads:
+
+- **Dataset:** Brain Tumor MRI Dataset
+- **KaggleHub identifier:** `masoudnickparvar/brain-tumor-mri-dataset`
+- **Expected folder layout:** `Training/` and `Testing/`, each containing the four class folders.
+
+The dataset is downloaded at runtime by the training workflow. It is not included in this repository.
+
+## Technology stack
+
+- Python
+- PyTorch and Torchvision
+- ResNet-18
+- scikit-learn
+- NumPy and pandas
+- Matplotlib and Seaborn
+- Pillow
+- KaggleHub
+- Grad-CAM (`grad-cam`)
+- Gradio
+- Joblib
+
+## Repository structure
 
 ```text
-brain-tumor-mri-research/
-├── frontend/
-│   └── README.md
-├── backend/
-│   └── README.md
-├── training/
-│   └── README.md
-├── dataset/
-│   └── README.md
-├── models/
-│   └── README.md
-├── results/
-│   ├── eda/
-│   │   ├── sample_mri_scans.png
-│   │   └── intensity_violin_scatter.png
-│   ├── learning_curves/
-│   │   └── resnet18_learning_curves.webp
-│   ├── model_comparison/
-│   ├── confusion_matrices/
-│   │   └── lr_rf_confusion_matrices.png
-│   └── gradcam/
-│       └── gradcam_examples.png
-├── docs/
-│   ├── images/
-│   │   ├── ui_predicted_class_heatmap.png
-│   │   ├── ui_glioma_target_heatmap.png
-│   │   └── ui_green_overlay.png
-│   └── PROJECT_FLOW.md
-├── notebooks/
-│   └── brain_tumor_project.py
+brain-tumor-mri-project/
+├── assets/
+│   ├── frontend-green-preview.webp
+│   ├── frontend-hot-heatmap.webp
+│   ├── frontend-glioma-heatmap.webp
+│   ├── gradcam-examples.webp
+│   ├── image-statistics.webp
+│   └── classical-model-confusion-matrices.webp
+├── brain_tumor_project.py
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-**Important:** `frontend/` and `backend/` are separate GitHub folders, but the working Gradio UI and model logic are still in the preserved original source file. The code has not been split into standalone modules. The `.gitignore` allows generated `.pt`, `.pth`, and `.joblib` model files to be uploaded.
+## Running and reproducibility notes
 
-The folder separation is for GitHub navigation only. The original uploaded Python source is preserved as one file. Its frontend and model/inference code have not been extracted, rewritten or modified into separate modules.
+### Important note about the uploaded source file
 
-## 11. Frontend and backend locations in the original source
+`brain_tumor_project.py` is included **unchanged**, as requested. The uploaded file combines notebook-oriented training content and the Gradio interface in one Python file. It contains Colab/Jupyter-only syntax (including `!pip` commands), so it is not guaranteed to run directly as a normal `.py` script.
 
-- **Frontend:** The Gradio interface is in the final section of `notebooks/brain_tumor_project.py`, under the comment `Brain Tumor MRI Explorer`. It includes the upload interface, prediction display and Grad-CAM-related visualisation controls.
-- **Model and prediction logic:** The same source file defines the ResNet-18 model, loads the checkpoint and defines prediction functions used by the interface.
-- The `frontend/` and `backend/` folders contain notes identifying these locations. They do not contain replacement implementations.
+For a reproducible run, use the original notebook workflow in Google Colab, execute the training sections in order, and ensure the model artifacts are saved before starting the Gradio interface section. The interface expects:
 
-## 12. Dataset download
+- `best_resnet18.pt` — required CNN checkpoint
+- `lr_model.joblib` — optional Logistic Regression model
+- `rf_model.joblib` — optional Random Forest model
 
-Dataset used by the source: [Brain Tumor MRI Dataset on Kaggle](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset).
+The interface section calls `demo.launch(share=IN_COLAB, debug=False)`. In Colab, this requests a share link; outside Colab, it launches locally.
 
-The uploaded source uses KaggleHub with the dataset identifier `masoudnickparvar/brain-tumor-mri-dataset`. See `dataset/README.md` for the expected folder layout. The dataset itself is not included in this GitHub repository.
+### Dependencies
 
-## 13. Training and running the project
+The `requirements.txt` file lists the main packages imported by the supplied workflow. Install them in an environment compatible with your installed Python, PyTorch, and Torchvision versions:
 
-The original uploaded file is a Colab-exported Python source containing notebook-specific sections and more than one appended workflow/UI section. It is preserved as supplied. **Do not assume that the complete file can be run as a plain `.py` script from top to bottom.** Follow the notebook execution order and run the relevant cells/sections in the environment in which the original work was developed. See `training/README.md`.
+```bash
+python -m pip install -r requirements.txt
+```
 
-The uploaded source expects generated model artifacts such as:
+The dataset download also requires access to KaggleHub and its dataset service.
 
-- `best_resnet18.pt`
-- `lr_model.joblib`
-- `rf_model.joblib`
-- `model_comparison.csv` / `BrainScan_ML_Results.csv`
+## Limitations
 
-These generated artifacts are not silently fabricated or included if they were not part of the supplied files. Add your actual trained outputs to `models/` and `results/` after generating them.
-
-## 14. Results and accuracy reporting
-
-The supplied material includes:
-
-- the ResNet-18 learning-curve image,
-- the Logistic Regression and Random Forest test confusion matrices,
-- Grad-CAM examples,
-- exploratory intensity plots,
-- screenshots of the Gradio interface.
-
-The accuracy figures in Section 7 are derived from the confusion-matrix counts in the supplied plot. No separate verified metric table (such as a CSV export) was included, so the README does not state a final CNN test accuracy or a model-comparison winner.
-
-When available, upload the actual `model_comparison.csv` and per-class metric outputs to `results/model_comparison/`. Copy reported metrics from those outputs exactly; do not estimate them from the learning-curve graph.
-
-## 15. How to add screenshots and result images on GitHub
-
-1. Open the repository on GitHub.
-2. Open the folder where the image belongs, such as `results/gradcam/`.
-3. Choose **Add file → Upload files**.
-4. Drag the image into the upload area.
-5. Enter a commit message, for example `Add Grad-CAM output images`.
-6. Choose **Commit changes**.
-7. Reference the uploaded image in Markdown using its repository-relative path, for example:
-
-   ```markdown
-   ![Grad-CAM example](results/gradcam/gradcam_examples.png)
-   ```
-
-## 16. Limitations
-
-- Performance on a public dataset does not establish performance on scans from other hospitals or scanners.
-- Validation accuracy is not the same as held-out test accuracy.
-- Model probability scores are not calibrated medical certainty. The 99.9% confidence shown in the interface is the model's softmax output, not a measure of diagnostic certainty.
-- Grad-CAM is an inspection aid and does not prove that a model uses clinically meaningful features. Heatmaps for a class the model did not predict do not explain the prediction.
-- Misclassified examples (Section 4 and Section 7) show that the model makes errors, especially between Glioma and other classes.
-- This project is an academic image-classification experiment, not a clinical diagnostic system.
-
-## 17. Technologies visible in the uploaded source
-
-Python, PyTorch, Torchvision, NumPy, Pandas, Matplotlib, Seaborn, scikit-learn, Pillow, KaggleHub, Grad-CAM and Gradio.
-
----
-
-**Project areas:** Deep Learning · Brain MRI Image Classification · Transfer Learning · Model Comparison · Explainable AI
+- The project is based on a public dataset and may not generalize to scans from other hospitals, scanners, populations, or imaging protocols.
+- A high softmax confidence score does not establish that a prediction is correct.
+- Grad-CAM is a visualization of model sensitivity, not a tumor segmentation mask or proof of clinical reasoning.
+- The screenshots are illustrative outputs supplied with the project. They do not establish clinical performance.
+- This project is for academic and research demonstration only, not for patient care.
