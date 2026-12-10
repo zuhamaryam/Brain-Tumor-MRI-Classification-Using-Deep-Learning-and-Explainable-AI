@@ -65,44 +65,94 @@ The project:
 
 The displayed prediction and confidence are model outputs for this dataset and are not a clinical interpretation.
 
-## Workflow
 
-```text
-Brain MRI dataset
-       |
-       v
-Explore images and class distribution
-       |
-       v
-Preprocess images (224 x 224, grayscale-to-3-channel, normalize)
-       |
-       v
-Stratified train / validation split + separate test set
-       |
-       v
-Fine-tune ResNet-18
-       |
-       +------------------------------+
-       |                              |
-       v                              v
-CNN test evaluation           Extract 512 CNN features
-                                      |
-                              +-------+-------+
-                              |               |
-                              v               v
-                       Logistic Regression  Random Forest
-                              |               |
-                              +-------+-------+
-                                      |
-                                      v
-                             Compare test metrics
-                                      |
-                                      v
-                           Grad-CAM explanations
-                                      |
-                                      v
-                             Gradio MRI Explorer
+## Method Overview
+
+```mermaid
+flowchart TD
+
+    A["10x Genomics Visium<br/>Breast Cancer Tissue Sample"]
+
+    B["Quality Control & Preprocessing<br/>Filtering • Normalization • Log Transformation"]
+
+    C["Highly Variable Gene Selection"]
+
+    D["Gene Expression Matrix"]
+
+    E["PyTorch Autoencoder"]
+
+    F["Latent Gene Expression Features"]
+
+    G["Spatial Coordinates"]
+
+    H["Combine Gene Expression<br/>Features + Spatial Coordinates"]
+
+    I["K-means Clustering"]
+
+    J["Spatial Tissue Regions<br/>& Cluster Identification"]
+
+    K["Marker Gene Ranking"]
+
+    L["Neighbourhood Heterogeneity<br/>Calculation"]
+
+    M["Silhouette Score<br/>& Cluster Evaluation"]
+
+    N["Interactive Flask Dashboard"]
+
+    O["Spatial Cluster Visualization"]
+
+    P["Gene Expression & Boundary Score Views"]
+
+    Q["Spot-level Information<br/>& Marker Gene Panels"]
+
+    R["Final SpatialTME AI<br/>Research Dashboard"]
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+
+    B --> G
+
+    F --> H
+    G --> H
+
+    H --> I
+
+    I --> J
+    I --> K
+    I --> L
+    I --> M
+
+    J --> N
+    K --> N
+    L --> N
+    M --> N
+
+    N --> O
+    N --> P
+    N --> Q
+
+    O --> R
+    P --> R
+    Q --> R
+
+    classDef input fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:1.5px
+    classDef processing fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e,stroke-width:1.5px
+    classDef model fill:#ede9fe,stroke:#7c3aed,color:#3b0764,stroke-width:1.5px
+    classDef analysis fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:1.5px
+    classDef dashboard fill:#dcfce7,stroke:#16a34a,color:#14532d,stroke-width:1.5px
+    classDef output fill:#bbf7d0,stroke:#15803d,color:#14532d,stroke-width:2px
+
+    class A input
+    class B,C,D,G,H processing
+    class E,F,I model
+    class J,K,L,M analysis
+    class N,O,P,Q dashboard
+    class R output
 ```
+
 
 ### Training split described in the source
 
