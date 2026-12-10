@@ -2,23 +2,6 @@
 
 A research and learning project that explores brain MRI image classification using a fine-tuned **ResNet-18 CNN**, compares it with **Logistic Regression** and **Random Forest** classifiers trained on CNN-extracted features, and presents predictions through a **Gradio** interface with Grad-CAM visual explanations.
 
-
-
-## Contents
-
-- [Problem statement](#problem-statement)
-- [What this project does](#what-this-project-does)
-- [Input and output](#input-and-output)
-- [Workflow](#workflow)
-- [Models and techniques](#models-and-techniques)
-- [Frontend walkthrough](#frontend-walkthrough)
-- [Visual results](#visual-results)
-- [Dataset](#dataset)
-- [Technology stack](#technology-stack)
-- [Repository structure](#repository-structure)
-- [Running and reproducibility notes](#running-and-reproducibility-notes)
-- [Limitations](#limitations)
-
 ## Problem statement
 
 Brain MRI scans contain complex visual patterns. Reviewing image data and exploring how machine-learning models distinguish different image classes can be useful for academic experimentation. This project builds an image-classification workflow and a visual interface for exploring model predictions and the image regions that influence them.
