@@ -245,36 +245,6 @@ The dataset is downloaded at runtime by the training workflow. It is not include
 - Gradio
 - Joblib
 
-## Repository structure
-
-```text
-brain-tumor-mri-project/
-├── assets/
-│   ├── frontend-green-preview.webp
-│   ├── frontend-hot-heatmap.webp
-│   ├── frontend-glioma-heatmap.webp
-│   ├── gradcam-examples.webp
-│   ├── image-statistics.webp
-│   └── classical-model-confusion-matrices.webp
-├── brain_tumor_project.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
-## Running and reproducibility notes
-
-### Important note about the uploaded source file
-
-`brain_tumor_project.py` is included **unchanged**, as requested. The uploaded file combines notebook-oriented training content and the Gradio interface in one Python file. It contains Colab/Jupyter-only syntax (including `!pip` commands), so it is not guaranteed to run directly as a normal `.py` script.
-
-For a reproducible run, use the original notebook workflow in Google Colab, execute the training sections in order, and ensure the model artifacts are saved before starting the Gradio interface section. The interface expects:
-
-- `best_resnet18.pt` — required CNN checkpoint
-- `lr_model.joblib` — optional Logistic Regression model
-- `rf_model.joblib` — optional Random Forest model
-
-The interface section calls `demo.launch(share=IN_COLAB, debug=False)`. In Colab, this requests a share link; outside Colab, it launches locally.
 
 ### Dependencies
 
