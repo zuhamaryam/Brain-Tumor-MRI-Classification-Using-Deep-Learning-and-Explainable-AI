@@ -2,9 +2,7 @@
 
 A research and learning project that explores brain MRI image classification using a fine-tuned **ResNet-18 CNN**, compares it with **Logistic Regression** and **Random Forest** classifiers trained on CNN-extracted features, and presents predictions through a **Gradio** interface with Grad-CAM visual explanations.
 
-> **Important:** This is an educational/research demonstration, not a medical device. It must not be used to diagnose, rule out, or make treatment decisions about a medical condition. Model confidence is not a measure of clinical certainty.
 
----
 
 ## Contents
 
